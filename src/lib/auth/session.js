@@ -11,12 +11,14 @@ function sign(encoded) {
   return createHmac("sha256", secret).update(encoded).digest("base64url");
 }
 
-export function createSessionToken({ usuario_id, role, nombre, apellido }) {
+export function createSessionToken({ usuario_id, role, nombre, apellido, demo = false, expiraEn }) {
   if (!Number.isSafeInteger(usuario_id) || usuario_id <= 0 || !ROLES.includes(role) ||
       typeof nombre !== "string" || typeof apellido !== "string") {
     throw new Error("Los datos de la sesión no son válidos.");
   }
-  const payload = { version: SESSION_VERSION, usuario_id, role, nombre, apellido, exp: Math.floor(Date.now() / 1000) + SESSION_MAX_AGE };
+  const exp = Math.min(Math.floor(Date.now() / 1000) + SESSION_MAX_AGE, expiraEn ?? Infinity);
+  if (typeof demo !== "boolean" || !Number.isSafeInteger(exp) || exp <= Math.floor(Date.now() / 1000)) throw new Error("La duración de la sesión no es válida.");
+  const payload = { version: SESSION_VERSION, usuario_id, role, nombre, apellido, exp, ...(demo ? { demo: true } : {}) };
   const encoded = Buffer.from(JSON.stringify(payload)).toString("base64url");
   return `${encoded}.${sign(encoded)}`;
 }
@@ -35,7 +37,8 @@ export function readSessionToken(token) {
     const payload = JSON.parse(Buffer.from(encoded, "base64url").toString("utf8"));
     if (!payload || payload.version !== SESSION_VERSION || !Number.isSafeInteger(payload.usuario_id) || payload.usuario_id <= 0 ||
         !ROLES.includes(payload.role) || typeof payload.nombre !== "string" || typeof payload.apellido !== "string" ||
-        !Number.isSafeInteger(payload.exp) || payload.exp <= Math.floor(Date.now() / 1000)) return null;
+        !Number.isSafeInteger(payload.exp) || payload.exp <= Math.floor(Date.now() / 1000) ||
+        (payload.demo !== undefined && payload.demo !== true)) return null;
     return payload;
   } catch {
     return null;

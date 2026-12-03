@@ -1,5 +1,6 @@
 import Navbar from "../../components/shared/Navbar";
 import { getCurrentSession } from "../../lib/auth/currentSession";
+import Mascota from "../../components/mascota/Mascota";
 
 export default async function AdministradorLayout({ children }) {
   const sesion = await getCurrentSession();
@@ -19,6 +20,7 @@ export default async function AdministradorLayout({ children }) {
     <div className="min-h-svh bg-[#f8fafc] text-slate-800">
       <Navbar homeHref={esEstudiante ? "/Estudiante" : "/Administrador"} sections={sections} />
       {children}
+      {sesion && <Mascota rol={sesion.role === "administrador" ? "administrador" : "estudiante"} usuarioId={sesion.usuario_id} vencimiento={sesion.exp} />}
     </div>
   );
 }

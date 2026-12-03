@@ -4,6 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
+import { EVENTO_SALUDO_MUELI, SALUDO_MUELI_PENDIENTE } from "../mascota/eventoSaludo";
 
 export default function Navbar({ homeHref = "/", sections = [], title = "Justificaciones clínicas" }) {
   const pathname = usePathname();
@@ -26,7 +27,14 @@ export default function Navbar({ homeHref = "/", sections = [], title = "Justifi
   return (
     <header className="sticky top-0 z-30 border-b border-slate-200 bg-white shadow-sm">
       <div className="mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-x-5 px-5 py-3 sm:px-7 md:min-h-16 md:flex-nowrap md:py-2">
-        <Link aria-label="Ir al inicio" className="flex shrink-0 items-center" href={homeHref}>
+        <Link aria-label="Ir al inicio" className="flex shrink-0 items-center" href={homeHref} onClick={(event) => {
+          if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || event.button !== 0) return;
+          // Si cambia el layout, conservamos la solicitud hasta que se monte Mueli en el inicio.
+          if (pathname !== homeHref) {
+            try { window.sessionStorage.setItem(SALUDO_MUELI_PENDIENTE, homeHref); } catch { /* La navegación sigue funcionando sin almacenamiento. */ }
+          }
+          window.dispatchEvent(new Event(EVENTO_SALUDO_MUELI));
+        }}>
           <Image alt="Universidad San Sebastián" className="h-9 w-auto object-contain" height={54} priority src="/images/logos/uss.webp" width={180} />
         </Link>
 

@@ -49,6 +49,22 @@ export default function LoginForm() {
     }
   }
 
+  async function entrarComoEstudiante() {
+    if (isSubmitting || transicion.enCurso) return;
+    setError("");
+    setIsSubmitting(true);
+    try {
+      const respuesta = await fetch("/api/usuario/acceso-demo", { method: "POST" });
+      const datos = await respuesta.json();
+      if (!respuesta.ok) throw new Error(datos.message || "No fue posible iniciar la demostración.");
+      transicion.navegar({ destino: "/Estudiante", mensaje: "Cargando tu espacio…" });
+    } catch (err) {
+      setError(err.message || "No fue posible iniciar la demostración.");
+    } finally {
+      setIsSubmitting(false);
+    }
+  }
+
   return (
     <form className="w-full space-y-5" onSubmit={handleSubmit}>
       <div>
@@ -124,6 +140,15 @@ export default function LoginForm() {
         type="submit"
       >
         {isSubmitting ? "Validando…" : "Ingresar"}
+      </button>
+
+      <button
+        className="flex min-h-12 w-full items-center justify-center rounded-xl border border-[#091581] bg-white px-4 py-3 text-sm font-bold text-[#091581] transition hover:bg-[#eef2ff] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#091581] disabled:cursor-not-allowed disabled:opacity-60"
+        disabled={isSubmitting || transicion.enCurso}
+        onClick={entrarComoEstudiante}
+        type="button"
+      >
+        Entrar como estudiante (demo)
       </button>
 
       <p className="text-center text-xs leading-5 text-slate-500">

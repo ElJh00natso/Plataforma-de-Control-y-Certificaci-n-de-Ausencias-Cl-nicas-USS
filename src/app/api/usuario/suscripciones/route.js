@@ -6,6 +6,7 @@ import prisma from "../../../../lib/prisma";
 export async function POST(request) {
   const sesion = await getCurrentSession();
   if (!sesion) return NextResponse.json({ message: "Debes iniciar sesión." }, { status: 401 });
+  if (sesion.demo) return NextResponse.json({ message: "Las notificaciones no están disponibles en la demostración." }, { status: 403 });
   if (!["administrador", "estudiante"].includes(sesion.role)) return NextResponse.json({ message: "Acceso no autorizado." }, { status: 403 });
   const origin = request.headers.get("origin");
   if (origin && origin !== new URL(request.url).origin) return NextResponse.json({ message: "Origen no permitido." }, { status: 403 });

@@ -1,0 +1,35 @@
+.mueli { display: block; width: 178px; max-width: 100%; height: auto; overflow: visible; }
+.cuerpo { transform-box: view-box; transform-origin: 67px 122px; animation: inclinar 5.6s ease-in-out infinite; }
+.pupilas { animation: mirar 5.6s ease-in-out infinite; }
+.pregunta { opacity: 0; transform-box: fill-box; transform-origin: center; animation: pregunta 5.6s ease-in-out infinite; }
+
+/* Una selección detiene la animación y dirige la mirada a la tarjeta elegida. */
+.izquierda .cuerpo, .derecha .cuerpo,
+.izquierda .pupilas, .derecha .pupilas,
+.izquierda .pregunta, .derecha .pregunta { animation: none; }
+.izquierda .pupilas { transform: translate(-3.5px, -3px); }
+.derecha .pupilas { transform: translate(3.5px, -3px); }
+.izquierda .pregunta, .derecha .pregunta { opacity: 0; }
+
+@keyframes inclinar {
+  0%, 100% { transform: rotate(0deg); }
+  13%, 36% { transform: translateY(-2px) rotate(-7deg); }
+  48%, 54% { transform: translateY(-2px) rotate(0deg); }
+  67%, 88% { transform: translateY(-2px) rotate(7deg); }
+}
+@keyframes mirar {
+  0%, 100% { transform: translate(0, -3px); }
+  9%, 33% { transform: translate(-3.5px, -3px); }
+  46%, 54% { transform: translate(0, -4px); }
+  65%, 88% { transform: translate(3.5px, -3px); }
+}
+@keyframes pregunta {
+  0%, 38% { opacity: 0; transform: translateY(5px) scale(0.78); }
+  45%, 62% { opacity: 1; transform: translateY(0) scale(1); }
+  72%, 100% { opacity: 0; transform: translateY(-5px) scale(0.92); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cuerpo, .pupilas, .pregunta { animation: none; }
+  .pregunta { opacity: 1; }
+  .izquierda .pregunta, .derecha .pregunta { opacity: 0; }
+}

@@ -1,0 +1,43 @@
+.mueli {
+  display: block;
+  width: var(--mueli-tamano, 208px);
+  max-width: 100%;
+  height: auto;
+}
+
+.pose {
+  transform-box: view-box;
+  transform-origin: 64px 64px;
+  animation: flotar 4.2s ease-in-out infinite;
+}
+
+.sombra {
+  transform-box: view-box;
+  transform-origin: 64px 126px;
+  animation: sombra 4.2s ease-in-out infinite;
+}
+
+.ojos {
+  transform-box: view-box;
+  transform-origin: 64px 49px;
+  animation: parpadear 5.6s ease-in-out infinite;
+}
+
+@keyframes flotar {
+  0%, 100% { transform: translateY(1px) rotate(-2deg); }
+  50% { transform: translateY(-5px) rotate(1.5deg); }
+}
+
+@keyframes sombra {
+  0%, 100% { transform: scaleX(1); opacity: 0.56; }
+  50% { transform: scaleX(0.8); opacity: 0.33; }
+}
+
+@keyframes parpadear {
+  0%, 63%, 68%, 100% { transform: scaleY(1); }
+  65% { transform: scaleY(0.14); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pose, .sombra, .ojos { animation: none; }
+}

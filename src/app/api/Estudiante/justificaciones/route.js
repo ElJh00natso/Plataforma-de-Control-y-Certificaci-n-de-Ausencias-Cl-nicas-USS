@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { fileTypeFromBuffer } from "file-type";
 import { getCurrentSession } from "../../../../lib/auth/currentSession";
 import prisma from "../../../../lib/prisma";
+import { validarPlazoJustificacion } from "../../../../lib/justifications/plazo.mjs";
 
 // Tamaño máximo aceptado para el certificado, expresado en bytes (10 MiB).
 const MAX_FILE_SIZE = 10 * 1024 * 1024;
@@ -71,6 +72,9 @@ export async function POST(request) {
     return NextResponse.json({ message: "Debes iniciar sesión para enviar una justificación." }, { status: 401 });
   }
 
+  // La cuenta pública de demostración permite ver la interfaz, no enviar datos reales.
+  if (sesion.demo) return NextResponse.json({ message: "El envío de justificaciones no está disponible en la demostración." }, { status: 403 });
+
   // Pendiente: comprobar que sesion.role sea estudiante cuando se habiliten los roles.
 
   if (!process.env.REDCAP_API_URL || !process.env.REDCAP_API_TOKEN) {
@@ -139,6 +143,8 @@ export async function POST(request) {
     horario = await prisma.horario.findFirst({
       where: { horario_id: horarioId, curso: { estudiantes: { some: { estudiante_id: sesion.usuario_id } } } },
       select: {
+        dia: true,
+        hora_termino: true,
         curso: {
           select: {
             nrc: true,
@@ -161,12 +167,20 @@ export async function POST(request) {
   const estudiante = horario.curso.estudiantes[0].estudiante;
   const docente = horario.curso.docente;
 
+  // La fecha y la hora actuales se toman en el servidor, no desde el navegador.
+  const plazo = validarPlazoJustificacion({ dia: horario.dia, horaTermino: horario.hora_termino });
+  if (!plazo.valido) {
+    if (plazo.motivo === "clase_no_terminada") return NextResponse.json({ message: "La clase seleccionada aún no ha terminado." }, { status: 400 });
+    if (plazo.motivo === "plazo_vencido") return NextResponse.json({ message: "El plazo de 48 horas para justificar esta clase ya venció." }, { status: 400 });
+    return NextResponse.json({ message: "No fue posible validar el horario de la clase. Contacta al administrador." }, { status: 400 });
+  }
+
   let recordId;
   try {
     const recordPayload = new URLSearchParams({
       content: "record",
       // Solo el certificado y los comentarios vienen del formulario; los demás datos se verifican en la BD.
-      data: JSON.stringify([{ record_id: PLACEHOLDER_ID, nombre: `${estudiante.nombre} ${estudiante.apellido}`, rut: estudiante.usuario.rut, nrc: horario.curso.nrc, nombre_profesor: `${docente.nombre} ${docente.apellido}`, comentarios: comments }]),
+      data: JSON.stringify([{ record_id: PLACEHOLDER_ID, nombre: `${estudiante.nombre} ${estudiante.apellido}`, rut: estudiante.usuario.rut, nrc: horario.curso.nrc, nombre_profesor: `${docente.nombre} ${docente.apellido}`, fecha_inasistencia: plazo.fechaClase, comentarios: comments }]),
       format: "json",
       forceAutoNumber: "true",
       returnContent: "ids",

@@ -15,7 +15,7 @@ export default async function EstudiantePage() {
         descripcion="Presenta tus solicitudes de justificación y consulta el estado de tus inasistencias en actividades clínicas."
       />
 
-      <PermisoNotificaciones />
+      {!sesion?.demo && <PermisoNotificaciones />}
 
       <section aria-labelledby="student-actions">
         <div className="mb-4">
